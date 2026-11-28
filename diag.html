@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>こえノート 音声チェック</title>
+<style>
+body{font:17px/1.5 -apple-system,"Hiragino Sans",sans-serif;margin:0;padding:16px;background:#fff;color:#111}
+h1{font-size:20px;margin:0 0 8px}
+button{display:block;width:100%;min-height:56px;margin:8px 0;font-size:18px;border-radius:14px;border:2px solid #111;background:#f4f6f9}
+#out{font-size:24px;min-height:40px;margin:10px 0;padding:8px;border:1px solid #ccc;border-radius:8px}
+#log{font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;background:#f6f6f6;padding:8px;border-radius:8px;max-height:45vh;overflow:auto}
+#lvl{height:14px;background:#1a73e8;width:0;border-radius:7px;transition:width .1s}
+</style></head><body>
+<h1>音声チェック</h1>
+<p>ボタンを押して「テスト」と話してください。下の記録を画面ごとスクリーンショットして送ってください。</p>
+<button id="t1">① 1回ずつ聞く（iPhone向け）</button>
+<button id="t2">② 続けて聞く</button>
+<button id="t3">③ マイクの音量だけ確かめる</button>
+<button id="stop">止める</button>
+<div id="lvl"></div>
+<div id="out"></div>
+<div id="log"></div>
+<script>
+const log=(m)=>{const t=(performance.now()/1000).toFixed(1);document.getElementById('log').textContent=t+'s '+m+'\n'+document.getElementById('log').textContent;};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+log('UA: '+navigator.userAgent);
+log('SpeechRecognition: '+(window.SpeechRecognition?'あり':'なし')+' / webkit: '+(window.webkitSpeechRecognition?'あり':'なし'));
+log('secure: '+window.isSecureContext);
+let r=null,stream=null;
+function test(cont){
+  if(!SR){log('音声認識がありません');return;}
+  try{ if(r) r.abort(); }catch(e){}
+  r=new SR(); r.lang='ja-JP'; r.continuous=cont; r.interimResults=true;
+  ['start','audiostart','soundstart','speechstart','speechend','soundend','audioend','nomatch'].forEach(ev=>r.addEventListener(ev,()=>log('event: '+ev)));
+  r.onresult=(e)=>{let s='';for(let k=e.resultIndex;k<e.results.length;k++){s+=e.results[k][0].transcript+(e.results[k].isFinal?' [確定]':' [途中]');}document.getElementById('out').textContent=s;log('result: '+s);};
+  r.onerror=(e)=>log('ERROR: '+e.error+' '+(e.message||''));
+  r.onend=()=>log('event: end');
+  try{r.start();log('start() 呼び出し OK (continuous='+cont+')');}catch(e){log('start() 失敗: '+e);}
+}
+document.getElementById('t1').onclick=()=>test(false);
+document.getElementById('t2').onclick=()=>test(true);
+document.getElementById('stop').onclick=()=>{try{r&&r.stop();}catch(e){} if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;} log('止めました');};
+document.getElementById('t3').onclick=async()=>{
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    log('マイク OK: '+stream.getAudioTracks().map(t=>t.label).join(','));
+    const ac=new (window.AudioContext||window.webkitAudioContext)(); await ac.resume();
+    const an=ac.createAnalyser(); ac.createMediaStreamSource(stream).connect(an);
+    const d=new Uint8Array(an.fftSize);
+    const tick=()=>{if(!stream)return;an.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));document.getElementById('lvl').style.width=Math.min(100,m*1.5)+'%';requestAnimationFrame(tick);};tick();
+  }catch(e){log('マイク エラー: '+e.name+' '+e.message);}
+};
+</script></body></html>
