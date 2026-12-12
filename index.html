@@ -92,11 +92,11 @@ main{padding:16px 0 280px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x p
 .blk.gb figcaption{position:absolute;left:0;bottom:100%;margin:0 0 2px;font-size:11px;line-height:1.4;white-space:nowrap;opacity:0;pointer-events:none;z-index:3;background:rgba(255,255,255,.92);border-radius:4px;padding:0 4px}
 .blk.gb:hover figcaption,.blk.gb.sel figcaption{opacity:1}
 .blk.gb figcaption b,.blk.gb figcaption .selnote,.blk.gb figcaption .sp{font-size:11px;padding:0 4px}
-.blk.gb:hover{box-shadow:0 0 0 1px #9aa4b2}
-.blk.gb.sel{border:0;outline:2px solid var(--sc,#188038);box-shadow:none;cursor:move;touch-action:none}
-.blk.gb.k-graph.sel{outline-color:#8430ce}
-.blk.gb .rsz{position:absolute;right:-8px;bottom:-8px;width:16px;height:16px;border:2px solid #188038;background:#fff;border-radius:4px;cursor:nwse-resize;display:none;touch-action:none;z-index:4}
-.blk.gb.k-graph .rsz{border-color:#8430ce}
+.blk.gb:hover,.blk.gb:focus-visible{box-shadow:none;outline:0}
+.blk.gb.sel{border:0;outline:0;box-shadow:none;cursor:move;touch-action:none}
+
+.blk.gb .rsz{position:absolute;right:-8px;bottom:-8px;width:16px;height:16px;border:1px solid #9aa4b2;background:rgba(255,255,255,.6);border-radius:4px;cursor:nwse-resize;display:none;touch-action:none;z-index:4}
+
 .blk.gb:hover .rsz,.blk.gb.sel .rsz{display:block}
 .blk.gb.dragging{z-index:5;opacity:.85}
 .line .m{font-size:1.15em;padding:0 .1em;max-width:100%;overflow-x:auto;overflow-y:hidden;line-height:normal}
@@ -199,7 +199,6 @@ body.hand-left .kbrow{flex-direction:row-reverse}
   <div class="brand">声ノート<button id="noteName" class="notename" title="ノート一覧"></button></div>
   <button id="notesBtn" class="hbtn">ノート</button>
   <button id="zoomBtn" class="hbtn" title="幅に合わせる">100%</button>
-  <a id="claudeLink" class="hbtn clink" href="https://claude.ai/artifact/6Z5aCEipeNbAcby6uLY2g1" target="_blank" rel="noopener">Claude<span class="cl2">で使う</span><span class="lg">（ログイン）</span></a>
   <button id="aiChip" class="hbtn aichip" hidden>AI</button>
   <span id="caps" hidden>大文字</span>
   <button id="menu" aria-label="メニュー" aria-expanded="false">☰</button>
