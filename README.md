@@ -11,7 +11,9 @@
 
 ## 更新のしかた（Claude との新しいチャットで）
 
-1. このリポジトリの `src/`、`webbuild.py`、`build.py`、`claude_url.txt`、`claude_slug.txt` を作業フォルダに置く。
+1. ソース一式は Claude版アーティファクトのファイル `source/` に入っている（`source/src/*.js`, `source/src/index.html`,
+   `source/webbuild.py` など）。Claude の read_file（slug は `claude_slug.txt`）で取り出して作業フォルダに置く。
+   このリポジトリにも `webbuild.py`、`build.py`、`claude_url.txt`、`claude_slug.txt`、テストがある。
    KaTeX（`npm pack katex@0.16.11` を展開した `package/`）はテスト用に要る。
 2. `src/` を直す。
    - `parser.js` 読み上げ→数式、`figure.js` 図形、`graph.js` グラフ、`app.js` ノートの編集、
